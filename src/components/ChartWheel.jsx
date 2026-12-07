@@ -90,6 +90,38 @@ function aspectPath(aspect, r, ascendant) {
   return `M${start.x},${start.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${end.x},${end.y}`;
 }
 
+// Aspects marked with their sign in the middle of the line, as charts usually do: ⚹ △ □.
+const MARKED_ASPECTS = new Set(['sextile', 'trine', 'square']);
+
+/**
+ * The sign of a sextile (a six-pointed asterisk), trine (a triangle) or square (a square) drawn at
+ * (x, y) in the aspect's colour, on a patch of the chart's background so the line does not cross it.
+ */
+function AspectMark({ type, x, y, size, color, width, opacity }) {
+  const stroke = { stroke: color, strokeWidth: width, strokeOpacity: opacity, strokeLinejoin: 'round', strokeLinecap: 'round' };
+  if (type === 'sextile') {
+    const arms = [90, 30, 150].map((deg) => {
+      const dx = size * Math.cos((deg * Math.PI) / 180);
+      const dy = size * Math.sin((deg * Math.PI) / 180);
+      return `M${x - dx},${y - dy} L${x + dx},${y + dy}`;
+    });
+    return (
+      <g>
+        <circle cx={x} cy={y} r={size + 1} fill="#FCFCFD" />
+        <path d={arms.join(' ')} fill="none" {...stroke} />
+      </g>
+    );
+  }
+  if (type === 'trine') {
+    // Its centroid on the line, so it sits in the middle of it.
+    const r = size * 1.15;
+    const pts = [-90, 30, 150].map((deg) => `${x + r * Math.cos((deg * Math.PI) / 180)},${y + r * Math.sin((deg * Math.PI) / 180)}`);
+    return <polygon points={pts.join(' ')} fill="#FCFCFD" {...stroke} />;
+  }
+  const h = size * 0.8;
+  return <rect x={x - h} y={y - h} width={2 * h} height={2 * h} fill="#FCFCFD" {...stroke} />;
+}
+
 /**
  * Spreads planet glyphs that would overlap. A crowded group is laid out evenly around the mean of
  * its real longitudes, so it does not drift away to one side: Mars at 22° and Jupiter at 25° sit
@@ -454,6 +486,28 @@ export function ChartWheel({ chartData, planets, angles, transitPlanets, aspects
               />
               {/* Wider invisible stroke so thin lines are easy to hover. */}
               <path d={d} fill="none" stroke="transparent" strokeWidth={9} />
+            </g>
+          );
+        })}
+
+        {/* The signs of the main aspects, over all the lines so no other line crosses them. */}
+        {aspects.map((aspect) => {
+          if (!MARKED_ASPECTS.has(aspect.type)) return null;
+          const active = focus?.aspects.has(aspect.id);
+          const dimmed = focus && !active;
+          const a = point(aspect.a.longitude, layout.aspects, ascendant);
+          const b = point(aspect.b.longitude, layout.aspects, ascendant);
+          return (
+            <g key={`mark:${aspect.id}`} {...hoverProps({ type: 'aspect', id: aspect.id })}>
+              <AspectMark
+                type={aspect.type}
+                x={(a.x + b.x) / 2}
+                y={(a.y + b.y) / 2}
+                size={4.5 * glyphScale}
+                color={aspectColors[aspect.type]}
+                width={(active ? 1.6 : 1.2) * glyphScale}
+                opacity={dimmed ? 0.15 : aspect.faded ? 0.45 : 1}
+              />
             </g>
           );
         })}
