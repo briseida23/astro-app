@@ -90,12 +90,12 @@ function aspectPath(aspect, r, ascendant) {
   return `M${start.x},${start.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${end.x},${end.y}`;
 }
 
-// Aspects marked with their sign in the middle of the line, as charts usually do: ⚹ △ □.
-const MARKED_ASPECTS = new Set(['sextile', 'trine', 'square']);
+// Aspects marked with their sign in the middle of the line, as charts usually do: ⚹ △.
+const MARKED_ASPECTS = new Set(['sextile', 'trine']);
 
 /**
- * The sign of a sextile (a six-pointed asterisk), trine (a triangle) or square (a square) drawn at
- * (x, y) in the aspect's colour, on a patch of the chart's background so the line does not cross it.
+ * The sign of a sextile (a six-pointed asterisk) or trine (a triangle) drawn at (x, y) in the
+ * aspect's colour, on a patch of the chart's background so the line does not cross it.
  */
 function AspectMark({ type, x, y, size, color, width, opacity }) {
   const stroke = { stroke: color, strokeWidth: width, strokeOpacity: opacity, strokeLinejoin: 'round', strokeLinecap: 'round' };
@@ -112,14 +112,10 @@ function AspectMark({ type, x, y, size, color, width, opacity }) {
       </g>
     );
   }
-  if (type === 'trine') {
-    // Its centroid on the line, so it sits in the middle of it.
-    const r = size * 1.15;
-    const pts = [-90, 30, 150].map((deg) => `${x + r * Math.cos((deg * Math.PI) / 180)},${y + r * Math.sin((deg * Math.PI) / 180)}`);
-    return <polygon points={pts.join(' ')} fill="#FCFCFD" {...stroke} />;
-  }
-  const h = size * 0.8;
-  return <rect x={x - h} y={y - h} width={2 * h} height={2 * h} fill="#FCFCFD" {...stroke} />;
+  // A trine: its centroid on the line, so it sits in the middle of it.
+  const r = size * 1.15;
+  const pts = [-90, 30, 150].map((deg) => `${x + r * Math.cos((deg * Math.PI) / 180)},${y + r * Math.sin((deg * Math.PI) / 180)}`);
+  return <polygon points={pts.join(' ')} fill="#FCFCFD" {...stroke} />;
 }
 
 /**
