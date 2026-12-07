@@ -598,7 +598,10 @@ export default function App() {
   // The second wheel shows any other mode for the same moment: the birth chart, a forecast ring
   // around it, or a solar or lunar return with its own houses (at the transit place).
   const wide = useSyncExternalStore(subscribeWide, isWide);
-  const secondMode = !locked && wide && second !== mode && MODES.includes(second) ? second : null;
+  // Only what the main wheel does not show already: not its own mode, and not the birth chart when
+  // the main wheel is a forecast around it.
+  const secondModes = MODES.filter((id) => id !== mode && !(forecast && id === 'natal'));
+  const secondMode = !locked && wide && secondModes.includes(second) ? second : null;
   const birthPlanets = useMemo(() => chartData.planets.filter((p) => visible[p.id]), [chartData, visible]);
   const birthAngles = useMemo(() => chartData.angles.filter((p) => visible[p.id]), [chartData, visible]);
   const birthPoints = useMemo(() => [...birthPlanets, ...birthAngles], [birthPlanets, birthAngles]);
@@ -1018,7 +1021,7 @@ export default function App() {
                     line, so the second card's header is no taller than the main one's. */}
                 <div className="relative -ml-2 inline-flex shrink-0 items-center">
                   <select aria-label={t('second.label')} className="select-title" value={secondMode} onChange={(e) => setSecond(e.target.value)}>
-                    {MODES.filter((id) => id !== mode).map((id) => (
+                    {secondModes.map((id) => (
                       <option key={id} value={id}>{t(`mode.${id}`)}</option>
                     ))}
                   </select>
