@@ -939,32 +939,22 @@ export default function App() {
       >
         {/* Wheel Chart Component */}
         <section className={`card flex flex-col gap-4 p-3 sm:p-6 ${secondView ? '' : 'lg:sticky lg:top-6 lg:self-start'}`}>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
-            {/* A return is named with its own moment and place; the birth data stay one click away. */}
-            <button type="button" onClick={() => setBirthOpen(true)} className="text-left">
+          {/* Title line: the chart's name, its forecast moment beside it (as in the second card) and the
+              house system; the birth or return data on the line under it. On a phone the moment drops
+              under the data. Name and data both open the birth data, as "Data" in the header does. */}
+          <div className="flex flex-wrap items-center gap-x-3 px-1">
+            <button type="button" onClick={() => setBirthOpen(true)} className="order-1 min-w-0 truncate text-left font-display text-xl font-semibold">
               {returnMoment ? (
                 <>
-                  <div className="font-display text-xl font-semibold">
-                    {t(`mode.${returnKind}`)}
-                    {birth.name && ` · ${birth.name}`}
-                  </div>
-                  <div className="text-xs tabular-nums text-slate-500">
-                    {placeName(transit, t)} · {formatDate(returnMoment.date, lang)} · {returnMoment.time} · {formatOffset(returnMoment.utcOffset)}
-                  </div>
+                  {t(`mode.${returnKind}`)}
+                  {birth.name && ` · ${birth.name}`}
                 </>
               ) : (
-                <>
-                  <div className="font-display text-xl font-semibold">{birth.name || placeName(birth, t)}</div>
-                  <div className="text-xs tabular-nums text-slate-500">
-                    {birth.name && `${placeName(birth, t)} · `}
-                    {formatDate(chartBirth.date, lang)} · {chartBirth.time} · {formatOffset(chartBirth.utcOffset)}
-                    {/* The birth data open from here, as from "Data" in the header. */}
-                    <span aria-hidden className="ml-1.5 text-slate-400">✎</span>
-                  </div>
-                </>
+                birth.name || placeName(birth, t)
               )}
             </button>
-            <div className="flex items-center gap-3">
+            {forecastMoment && <div className="order-5 mt-2 min-w-0 basis-full sm:order-2 sm:mt-0 sm:flex-1 sm:basis-0">{forecastMoment}</div>}
+            <div className="order-3 ml-auto flex shrink-0 items-center gap-3">
               {/* Opens the second wheel; which chart it shows is chosen in its own title. */}
               {wide && !secondView && !locked && (
                 <button
@@ -977,9 +967,20 @@ export default function App() {
               )}
               <div className="text-[11px] uppercase tracking-wider text-slate-400">{houseSystem && t(`houseSystem.${houseSystem.key}`)}</div>
             </div>
+            <button type="button" onClick={() => setBirthOpen(true)} className="order-4 basis-full text-left text-xs tabular-nums text-slate-500">
+              {returnMoment ? (
+                <>
+                  {placeName(transit, t)} · {formatDate(returnMoment.date, lang)} · {returnMoment.time} · {formatOffset(returnMoment.utcOffset)}
+                </>
+              ) : (
+                <>
+                  {birth.name && `${placeName(birth, t)} · `}
+                  {formatDate(chartBirth.date, lang)} · {chartBirth.time} · {formatOffset(chartBirth.utcOffset)}
+                  <span aria-hidden className="ml-1.5 text-slate-400">✎</span>
+                </>
+              )}
+            </button>
           </div>
-
-          {forecastMoment && <div className="-mt-2 px-1">{forecastMoment}</div>}
 
           {preview && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
