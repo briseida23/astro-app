@@ -1010,11 +1010,13 @@ export default function App() {
 
         {secondView && (
           <section className="card flex flex-col gap-4 p-3 sm:p-6">
-            {/* The card stretches to the main card's height so the two cards line up. */}
-            <div className="px-1">
-              <div className="flex items-start justify-between gap-2">
-                {/* The title is the chart picker: any mode but the main one. */}
-                <div className="relative -ml-2 inline-flex items-center">
+            {/* The card stretches to the main card's height so the two cards line up. The header is
+                as tall as the main card's title and its line under it, so both wheels start level. */}
+            <div className="min-h-11 px-1">
+              <div className="flex items-center gap-2">
+                {/* The title is the chart picker: any mode but the main one. Its moment sits on the same
+                    line, so the second card's header is no taller than the main one's. */}
+                <div className="relative -ml-2 inline-flex shrink-0 items-center">
                   <select aria-label={t('second.label')} className="select-title" value={secondMode} onChange={(e) => setSecond(e.target.value)}>
                     {MODES.filter((id) => id !== mode).map((id) => (
                       <option key={id} value={id}>{t(`mode.${id}`)}</option>
@@ -1033,9 +1035,20 @@ export default function App() {
                     <path d="M6 9l6 6 6-6" />
                   </svg>
                 </div>
+                <div className="min-w-0 flex-1">
+                  {secondMode !== 'natal' && (
+                    <MomentButton method={secondMode} moment={secondTransit} onChange={updateSecond} onPlaceChange={setSecondOwnMoment} onNow={secondNow}>
+                      {secondOwnMoment && (
+                        <button type="button" className="btn-ghost mb-1" onClick={() => setSecondOwnMoment(null)}>
+                          {t('second.sameMoment')}
+                        </button>
+                      )}
+                    </MomentButton>
+                  )}
+                </div>
                 <button
                   type="button"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-900"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-900"
                   onClick={() => setSecond('none')}
                   aria-label={t('second.close')}
                   title={t('second.close')}
@@ -1043,20 +1056,10 @@ export default function App() {
                   ✕
                 </button>
               </div>
-              {secondMode === 'natal' ? (
+              {secondMode === 'natal' && (
                 <div className="text-xs tabular-nums text-slate-500">
                   {placeName(secondView.moment, t)} · {formatDate(secondView.moment.date, lang)} · {secondView.moment.time} ·{' '}
                   {formatOffset(secondView.moment.utcOffset)}
-                </div>
-              ) : (
-                <div className="mt-1">
-                  <MomentButton method={secondMode} moment={secondTransit} onChange={updateSecond} onPlaceChange={setSecondOwnMoment} onNow={secondNow}>
-                    {secondOwnMoment && (
-                      <button type="button" className="btn-ghost mb-1" onClick={() => setSecondOwnMoment(null)}>
-                        {t('second.sameMoment')}
-                      </button>
-                    )}
-                  </MomentButton>
                 </div>
               )}
             </div>
